@@ -1,5 +1,4 @@
 'use client';
-
 import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 
@@ -44,7 +43,6 @@ export default function ForgetPage() {
         className="w-full max-w-sm bg-white border border-gray-200 p-6 rounded-xl shadow-sm space-y-4"
       >
         <h1 className="text-xl font-semibold text-gray-900 text-center">Восстановление пароля</h1>
-
         <input
           type="email"
           required

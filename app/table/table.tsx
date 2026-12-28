@@ -54,7 +54,6 @@ export default function UsersTable() {
 
   useEffect(() => {
     load('');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function toggle(id: number) {
