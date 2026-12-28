@@ -1,3 +1,4 @@
+// C:\Users\kulch\task5-users\app\auth\route.ts
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { canUserAccess, getUniqIdValue, normalizeEmail } from '@/lib/session';
@@ -30,6 +31,14 @@ function parseMode(value: unknown): AuthMode | null {
   return null;
 }
 
+function getAppOrigin(req: Request): string {
+  return (
+    req.headers.get('origin') ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    'http://localhost:3000'
+  );
+}
+
 export async function POST(req: Request) {
   let body: AuthBody;
   try {
@@ -50,7 +59,7 @@ export async function POST(req: Request) {
   const remember = Boolean(body.remember);
   const normalizedEmail = normalizeEmail(email);
 
-if (mode === 'forgot') {
+  if (mode === 'forgot') {
     if (!normalizedEmail) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
@@ -74,7 +83,7 @@ if (mode === 'forgot') {
         [tokenHash, expiresAt, found.rows[0].id]
       );
 
-      resetUrl = `http://localhost:3000/auth/reset?token=${rawToken}`;
+      resetUrl = `${getAppOrigin(req)}/auth/reset?token=${rawToken}`;
       console.log(`Reset link: ${resetUrl}`);
     }
 
@@ -137,7 +146,7 @@ if (mode === 'forgot') {
     try {
       const result = await pool.query(
         `INSERT INTO public.users (name, email, password_hash, status, verify_token, last_login_at)
-         VALUES ($1, $2, $3, 'unverified', $4, NOW())
+         VALUES ($1, $2, $3, 'unverified', $4, NULL)
          RETURNING id, name, email, status`,
         [name, normalizedEmail, passwordHash, verifyToken]
       );
@@ -173,7 +182,10 @@ if (mode === 'forgot') {
     return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
   }
   if (!canUserAccess(user.status)) {
-    return NextResponse.json({ error: 'User is blocked' }, { status: 403 });
+    return NextResponse.json(
+      { error: 'Account is blocked. Sign-in is denied.' },
+      { status: 403 }
+    );
   }
 
   await pool.query(`UPDATE public.users SET last_login_at = NOW() WHERE id = $1`, [user.id]);
