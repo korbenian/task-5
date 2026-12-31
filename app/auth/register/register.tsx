@@ -104,7 +104,7 @@ export const RegisterPage = () => {
               id="password"
               type="password"
               autoComplete="new-password"
-              minLength={6}
+              minLength={1}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"

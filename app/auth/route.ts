@@ -1,4 +1,3 @@
-// C:\Users\kulch\task5-users\app\auth\route.ts
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { canUserAccess, getUniqIdValue, normalizeEmail } from '@/lib/session';
@@ -95,7 +94,7 @@ export async function POST(req: Request) {
   }
 
   if (mode === 'reset') {
-    if (!token || password.trim().length < 6) {
+    if (!token || password.length ===0) {
       return NextResponse.json(
         { error: 'Token and password (min 6 chars) are required' },
         { status: 400 }
@@ -139,7 +138,9 @@ export async function POST(req: Request) {
     if (!name) {
       return NextResponse.json({ error: 'Name is required' }, { status: 400 });
     }
-
+if (password.length === 0) {
+    return NextResponse.json({ error: 'Password is required' }, { status: 400 });
+  }
     const passwordHash = sha256(password);
     const verifyToken = getUniqIdValue();
 
